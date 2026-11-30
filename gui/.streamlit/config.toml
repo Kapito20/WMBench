@@ -1,0 +1,26 @@
+# Motyw ciemny i konfiguracja lokalna GUI (wyłącznie localhost, Streamlit 1.67).
+
+[theme]
+base = "dark"
+primaryColor = "#3B82F6"
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#F8FAFC"
+font = "sans-serif"
+codeFont = "monospace"
+
+[server]
+showEmailPrompt = false
+address = "localhost"
+fileWatcherType = "none"
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[logger]
+hideWelcomeMessage = true

@@ -1,0 +1,101 @@
+[class*="st-key-tile-neutral-"] {
+  border: 1px solid #334155;
+  background-color: #1E293B;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+[class*="st-key-tile-input-"] {
+  border: 1px solid #3B82F6;
+  background-color: #1E293B;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+[class*="st-key-tile-result-"] {
+  border: 2px solid #22D3EE;
+  background-color: #0C2A36;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+[class*="st-key-tile-reference-"] {
+  border: 1px solid #F59E0B;
+  background-color: #1E293B;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+[class*="st-key-danger-"] button:not(:disabled),
+[class*="st-key-danger-"] button:not(:disabled):focus:not(:active) {
+  border-color: #EF4444;
+  background-color: #1E293B;
+  color: #F87171;
+}
+
+[class*="st-key-danger-"] button:not(:disabled):hover,
+[class*="st-key-danger-"] button:not(:disabled):active,
+[class*="st-key-danger-"] button[data-testid^="stBaseButton-primary"]:not(:disabled),
+[class*="st-key-danger-"] button[data-testid^="stBaseButton-primary"]:not(:disabled):focus:not(:active) {
+  border-color: #DC2626;
+  background-color: #DC2626;
+  color: #F8FAFC;
+}
+
+[class*="st-key-danger-"] button[data-testid^="stBaseButton-primary"]:not(:disabled):hover {
+  border-color: #B91C1C;
+  background-color: #B91C1C;
+}
+
+.st-key-config-plan button {
+  flex: 1 1 auto;
+  min-height: 2.85rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+/* Okna „Styl” i „Pomoc” przy prawej krawędzi paska nawigacji; z-index tuż nad nagłówkiem Streamlit (999990). */
+div.st-key-header-tools {
+  position: fixed;
+  top: 0;
+  right: 1rem;
+  /* Domyślne 100% szerokości kontenera zasłoniłoby zakładki i przechwyciło ich kliknięcia. */
+  width: auto;
+  z-index: 999991;
+  height: 3.75rem;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+/* Pusty po przypięciu element nadrzędny nie zostawia odstępu w treści strony. */
+div:has(> .st-key-header-tools) {
+  position: absolute;
+}
+
+/* Rezerwa na te przyciski: zakładki, wskaźnik pracy i menu Streamlit kończą się przed nimi. */
+.stAppHeader .stAppToolbar {
+  padding-right: 15.5rem;
+}
+
+[class*="st-key-tile-"][class*="-image-cell-"] {
+  width: 100%;
+  max-width: calc(var(--image-max-width, 13rem) + 2rem + 4px);
+  margin-inline: auto;
+}
+
+/* Znaki odzyskane: domyślny pasek przewijania Streamlit widać dopiero po najechaniu kursorem. */
+[class*="st-key-marks-grid-"] {
+  scrollbar-color: #64748B transparent;
+}
+
+/* Obwódka oddziela czarny znak od tła kafelka. */
+[class*="st-key-marks-grid-"] img {
+  outline: 1px solid #64748B;
+}
+
+[class*="st-key-marks-name-"] {
+  position: sticky;
+  left: 0;
+  /* Element nadrzędny ma szerokość wszystkich kolumn, więc wąska nazwa może się po nim przesuwać. */
+  width: fit-content;
+}
