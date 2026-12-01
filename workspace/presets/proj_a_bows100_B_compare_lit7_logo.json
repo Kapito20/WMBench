@@ -1,6 +1,6 @@
 {
   "name": "proj_a_bows100_B_compare_lit7_logo",
-  "description": "Wariant a: porównanie 7 algorytmów z literatury (LSB – Bamatraf 2010, DWT – Kundur 1998, DCT-STDM – Chen 2001, DCT-RDH – Chang 2007, COCOA – Tsai 2009, DWT-DCT – Singh 2017, DWT-SVD – wariant projektowy) na 100 obrazach BOWS2, Profil B (4096 bitów), logo logo.png; ataki: JPEG 75, szum gaussowski sigma 5, sól i pieprz 1%, rozmycie gaussowskie 3, mediana 3, obrót 5°, skalowanie 0,5, wycięcie 10%, dl_regen 3, dl_adv epsilon 4. COCOA osadza znak widoczny (PSNR ok. 31 dB), więc jego BER nie jest porównywalny z metodami niewidocznymi.",
+  "description": "Wariant a: porównanie 7 algorytmów z literatury (LSB – Bamatraf 2010, DWT – Kundur 1998, DCT-STDM – Chen 2001, DCT-RDH – Chang 2007, COCOA – Tsai 2009, DWT-DCT – Singh 2017, CCQ-SVD – wariant projektowy) na 100 obrazach BOWS2, Profil B (4096 bitów), logo logo.png; ataki: JPEG 75, szum gaussowski sigma 5, sól i pieprz 1%, rozmycie gaussowskie 3, mediana 3, obrót 5°, skalowanie 0,5, wycięcie 10%, dl_regen 3, dl_adv epsilon 4. COCOA osadza znak widoczny (PSNR ok. 31 dB), więc jego BER nie jest porównywalny z metodami niewidocznymi.",
   "plan": "compare",
   "source": "workspace/datasets/bows2_100",
   "profile": "B",

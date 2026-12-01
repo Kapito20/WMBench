@@ -1,6 +1,6 @@
 """
-Algorytm: LaiTsai-DWT-SVD-2010 (kwantyzacja QIM największej wartości osobliwej bloków 4x4
-podpasm LH i HL pierwszego poziomu DWT).
+Algorytm: CCQ-SVD (Clipping-Compensated Quantized SVD), ślepy wariant LaiTsai-DWT-SVD-2010
+(kwantyzacja QIM największej wartości osobliwej bloków 4x4 podpasm LH i HL pierwszego poziomu DWT).
 Źródło naukowe: C.-C. Lai, C.-C. Tsai, "Digital Image Watermarking Using Discrete Wavelet
 Transform and Singular Value Decomposition", IEEE Transactions on Instrumentation and
 Measurement 59(11) (2010), s. 3060–3063, DOI: 10.1109/TIM.2010.2066770.
@@ -117,7 +117,7 @@ MIN_DELTA: float = 4.0
 MAX_DELTA: float = 512.0
 
 PLUGIN_CONFIG: dict[str, Any] = {
-    "name": "DWT-SVD",
+    "name": "CCQ-SVD",
     "version": "1.0.0",
     "summary": "kwantyzacja QIM największej wartości osobliwej bloków 4x4 podpasm LH i HL pierwszego poziomu "
                "transformaty falkowej",

@@ -45,7 +45,7 @@ WMBench/
 | `nblind_dwt_svd` | nBLIND-DWT-SVD (wtyczka użytkownika, wariant najbliższy artykułowi) | DWT-SVD | nie | własne |
 
 
-Wtyczki bazowe leżą w `plugins/`, wtyczki użytkownika w `workspace/plugins/`. Docstring każdej wtyczki opisuje mapowanie pseudokodu artykułu na metody, kalibrację siły i odstępstwa od artykułu, a pełny opis z pseudokodem i wynikami zawiera katalog `docs/` (plik na algorytm). DWT-SVD ma w zestawie dwie wersje: projektową (`dwt_svd`) i najbliższą artykułowi Jane i in. (`nblind_dwt_svd`); różnice opisują `docs/10_nBLIND_DWT_SVD.md` i `docs/Opracowanie_autorskiego_algorytmu.md`. COCOA osadza znak widoczny, więc jej BER nie jest porównywalny z metodami niewidocznymi. Wtyczki nieślepe odczytują znak z udziałem oryginalnego nośnika.
+Wtyczki bazowe leżą w `plugins/`, wtyczki użytkownika w `workspace/plugins/`. Docstring każdej wtyczki opisuje mapowanie pseudokodu artykułu na metody, kalibrację siły i odstępstwa od artykułu, a pełny opis z pseudokodem i wynikami zawiera katalog `docs/` (plik na algorytm). Rodzina DWT-SVD ma w zestawie dwie wersje: projektową CCQ-SVD (`dwt_svd`) i najbliższą artykułowi Jane i in. (`nblind_dwt_svd`); różnice opisują `docs/10_nBLIND_DWT_SVD.md` i `docs/Opracowanie_autorskiego_algorytmu.md`. COCOA osadza znak widoczny, więc jej BER nie jest porównywalny z metodami niewidocznymi. Wtyczki nieślepe odczytują znak z udziałem oryginalnego nośnika.
 
 Profile ładunku: **A** – 1024 bity (logo binarne 32x32), **B** – 4096 bitów (logo binarne 64x64). Ładunek pochodzi z logo (`--payload logo`), z generatora bitów z ziarnem (`--payload random --seed 42`) albo z podpisu tekstowego (`--payload signature --text "<tekst>"`): pierwsze `L ∈ {32, 64, 128, 256}` bitów SHA3-256 tekstu (Unicode NFC, `--signature-bits`, domyślnie 64) powtórzone `r = N / L` razy na nośniku profilu i dekodowane głosowaniem większościowym. Podpis jest potwierdzony, gdy odległość Hamminga po głosowaniu nie przekracza progu dwumianowego `τ_L` (6/19/46/102 bity dla `L` = 32/64/128/256), a odczytany dokładnie przy odległości 0. Wtyczki w skali szarości dostają kanał Y obrazu (pomost YCbCr), a obraz ze znakiem powstaje po scaleniu Y' z kanałami Cb i Cr.
 
@@ -130,11 +130,11 @@ Wydanie zawiera 6 policzonych sesji (zakładki Analiza i Sesja albo `python -m c
 | `proj_a_bows100_A_compare_lit7_logo` | wariant a: 7 algorytmów z literatury (bez `nblind_dwt_svd`), Profil A, logo | 7700 |
 | `proj_a_bows100_B_compare_lit7_logo` | wariant a, Profil B, logo `src/logo.png` | 7700 |
 | `proj_a_bows100_A_fpr_lit7_rand42` | wariant a: fałszywe alarmy, ładunek losowy (ziarno 42) | 700 |
-| `proj_b_bows100_A_compare_dwtdct-dwtsvd-nblind_logo` | wariant b: DWT-DCT, DWT-SVD (projektowy), nBLIND-DWT-SVD, Profil A, logo | 3300 |
+| `proj_b_bows100_A_compare_dwtdct-dwtsvd-nblind_logo` | wariant b: DWT-DCT, CCQ-SVD (projektowy), nBLIND-DWT-SVD, Profil A, logo | 3300 |
 | `proj_b_bows100_B_compare_dwtdct-dwtsvd-nblind_logo` | wariant b, Profil B | 3300 |
 | `proj_b_bows100_A_fpr_dwtdct-dwtsvd-nblind_rand42` | wariant b: fałszywe alarmy | 300 |
 
-DWT-DCT weszła do wariantu b jako algorytm o najniższym średnim BER po 8 atakach klasycznych wśród metod niewidocznych wariantu a (0,156 w Profilu A; COCOA ma 0,076, ale znak widoczny). W Profilu A nBLIND-DWT-SVD osiąga 0,149 przy PSNR niższym o ok. 3 dB; różnica względem DWT-DCT jest mała i niejednoznaczna (niższy BER na 49 ze 100 obrazów), a w Profilu B DWT-DCT jest lepsza (0,176 wobec 0,192). Algorytmy wariantu b różnią się typem ekstrakcji: DWT-DCT i nBLIND-DWT-SVD korzystają z oryginału, DWT-SVD jest ślepa.
+DWT-DCT weszła do wariantu b jako algorytm o najniższym średnim BER po 8 atakach klasycznych wśród metod niewidocznych wariantu a (0,156 w Profilu A; COCOA ma 0,076, ale znak widoczny). W Profilu A nBLIND-DWT-SVD osiąga 0,149 przy PSNR niższym o ok. 3 dB; różnica względem DWT-DCT jest mała i niejednoznaczna (niższy BER na 49 ze 100 obrazów), a w Profilu B DWT-DCT jest lepsza (0,176 wobec 0,192). Algorytmy wariantu b różnią się typem ekstrakcji: DWT-DCT i nBLIND-DWT-SVD korzystają z oryginału, CCQ-SVD jest ślepa.
 
 Odtworzenie (łącznie ok. 48 min z atakami DL na GPU RTX 3050, 10 GB) – nowa analiza przenosi `current/` do `previous/`:
 

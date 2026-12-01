@@ -1,6 +1,6 @@
 {
   "name": "proj_a_bows100_A_fpr_lit7_rand42",
-  "description": "Wariant a: analiza fałszywych alarmów FPR na 100 nieznakowanych obrazach BOWS2 dla 7 algorytmów z literatury (LSB – Bamatraf 2010, DWT – Kundur 1998, DCT-STDM – Chen 2001, DCT-RDH – Chang 2007, COCOA – Tsai 2009, DWT-DCT – Singh 2017, DWT-SVD – wariant projektowy), Profil A, ładunek random (seed 42).",
+  "description": "Wariant a: analiza fałszywych alarmów FPR na 100 nieznakowanych obrazach BOWS2 dla 7 algorytmów z literatury (LSB – Bamatraf 2010, DWT – Kundur 1998, DCT-STDM – Chen 2001, DCT-RDH – Chang 2007, COCOA – Tsai 2009, DWT-DCT – Singh 2017, CCQ-SVD – wariant projektowy), Profil A, ładunek random (seed 42).",
   "plan": "fpr",
   "source": "workspace/datasets/bows2_100",
   "profile": "A",

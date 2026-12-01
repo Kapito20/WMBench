@@ -1,6 +1,6 @@
 {
   "name": "proj_b_bows100_A_compare_dwtdct-dwtsvd-nblind_logo",
-  "description": "Wariant b: porównanie DWT-DCT (najniższy średni BER wśród metod niewidocznych), DWT-SVD (wariant projektowy, ślepy QIM) i nBLIND-DWT-SVD (wariant najbliższy artykułowi Jane i in. 2014 dopuszczony w silniku) na 100 obrazach BOWS2, Profil A (1024 bity), logo verified_badge_32.png; ataki: JPEG 75, szum gaussowski sigma 5, sól i pieprz 1%, rozmycie gaussowskie 3, mediana 3, obrót 5°, skalowanie 0,5, wycięcie 10%, dl_regen 3, dl_adv epsilon 4. DWT-DCT i nBLIND-DWT-SVD są nieślepe (odczyt z oryginałem), DWT-SVD jest ślepa; porównanie należy czytać razem z PSNR.",
+  "description": "Wariant b: porównanie DWT-DCT (najniższy średni BER wśród metod niewidocznych), CCQ-SVD (wariant projektowy, ślepy QIM) i nBLIND-DWT-SVD (wariant najbliższy artykułowi Jane i in. 2014 dopuszczony w silniku) na 100 obrazach BOWS2, Profil A (1024 bity), logo verified_badge_32.png; ataki: JPEG 75, szum gaussowski sigma 5, sól i pieprz 1%, rozmycie gaussowskie 3, mediana 3, obrót 5°, skalowanie 0,5, wycięcie 10%, dl_regen 3, dl_adv epsilon 4. DWT-DCT i nBLIND-DWT-SVD są nieślepe (odczyt z oryginałem), CCQ-SVD jest ślepa; porównanie należy czytać razem z PSNR.",
   "plan": "compare",
   "source": "workspace/datasets/bows2_100",
   "profile": "A",
