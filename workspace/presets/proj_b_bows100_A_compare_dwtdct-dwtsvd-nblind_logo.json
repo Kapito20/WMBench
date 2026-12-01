@@ -1,0 +1,128 @@
+{
+  "name": "proj_b_bows100_A_compare_dwtdct-dwtsvd-nblind_logo",
+  "description": "Wariant b: porównanie DWT-DCT (najniższy średni BER wśród metod niewidocznych), DWT-SVD (wariant projektowy, ślepy QIM) i nBLIND-DWT-SVD (wariant najbliższy artykułowi Jane i in. 2014 dopuszczony w silniku) na 100 obrazach BOWS2, Profil A (1024 bity), logo verified_badge_32.png; ataki: JPEG 75, szum gaussowski sigma 5, sól i pieprz 1%, rozmycie gaussowskie 3, mediana 3, obrót 5°, skalowanie 0,5, wycięcie 10%, dl_regen 3, dl_adv epsilon 4. DWT-DCT i nBLIND-DWT-SVD są nieślepe (odczyt z oryginałem), DWT-SVD jest ślepa; porównanie należy czytać razem z PSNR.",
+  "plan": "compare",
+  "source": "workspace/datasets/bows2_100",
+  "profile": "A",
+  "payload": {
+    "mode": "logo",
+    "seed": null,
+    "logo": "workspace/payloads/verified_badge_32.png"
+  },
+  "plugins": [
+    {
+      "plugin": "dwt_dct",
+      "params": {
+        "seed": 42,
+        "wavelet": "haar",
+        "alpha": 0.21,
+        "min_change": 8.0
+      }
+    },
+    {
+      "plugin": "dwt_svd",
+      "params": {
+        "seed": 42,
+        "delta": 52.0
+      }
+    },
+    {
+      "plugin": "nblind_dwt_svd",
+      "params": {
+        "alpha": 7.0,
+        "threshold": 0.5
+      }
+    }
+  ],
+  "attacks": [
+    [
+      {
+        "name": "jpeg",
+        "params": {
+          "quality": 75
+        }
+      }
+    ],
+    [
+      {
+        "name": "gaussian_noise",
+        "params": {
+          "sigma": 5.0,
+          "seed": 42
+        }
+      }
+    ],
+    [
+      {
+        "name": "salt_pepper",
+        "params": {
+          "amount": 0.01,
+          "seed": 42
+        }
+      }
+    ],
+    [
+      {
+        "name": "gaussian_blur",
+        "params": {
+          "kernel": 3
+        }
+      }
+    ],
+    [
+      {
+        "name": "median",
+        "params": {
+          "kernel": 3
+        }
+      }
+    ],
+    [
+      {
+        "name": "rotation",
+        "params": {
+          "angle": 5.0,
+          "oracle_resync": false
+        }
+      }
+    ],
+    [
+      {
+        "name": "scaling",
+        "params": {
+          "factor": 0.5
+        }
+      }
+    ],
+    [
+      {
+        "name": "cropping",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "oracle_resync": false,
+          "fraction": 0.1
+        }
+      }
+    ],
+    [
+      {
+        "name": "dl_regen",
+        "params": {
+          "quality": 3
+        }
+      }
+    ],
+    [
+      {
+        "name": "dl_adv",
+        "params": {
+          "epsilon": 4.0
+        }
+      }
+    ]
+  ],
+  "with_attacks": true
+}
