@@ -44,6 +44,12 @@ WMBench/
 | `cocoa` | COCOA (znak widoczny) | DWT | nie | Tsai, JVCIR 2009 |
 | `nblind_dwt_svd` | nonBLIND-DWT-SVD | DWT-SVD | nie | Jane, Elbaşı, İlk, JART 2014 |
 | `dwt_svd` | DWT-SVD (wariant projektowy, ślepy QIM) | DWT-SVD | tak | Lai, Tsai, IEEE TIM 2010 |
+<<<<<<< Updated upstream
+=======
+| `dct_stdm` | DCT-STDM (wtyczka użytkownika) | DCT | tak | Chen, Wornell, IEEE Trans. Inf. Theory 2001 |
+| `cocoa` | COCOA (wtyczka użytkownika, znak widoczny) | DWT | nie | Tsai, JVCIR 2009 |
+| `nblind_dwt_svd` | nBLIND-DWT-SVD (wtyczka użytkownika, wariant najbliższy artykułowi) | DWT-SVD | nie | własne |
+>>>>>>> Stashed changes
 
 Wtyczki bazowe leżą w `plugins/`, wtyczki użytkownika w `workspace/plugins/`. Docstring każdej wtyczki opisuje mapowanie pseudokodu artykułu na metody, kalibrację siły i odstępstwa od artykułu, a pełny opis z pseudokodem i wynikami zawiera katalog `docs/` (plik na algorytm). DWT-SVD ma w zestawie dwie wersje: projektową (`dwt_svd`) i najbliższą artykułowi Jane i in. (`nblind_dwt_svd`); różnice opisują `docs/10_nBLIND_DWT_SVD.md` i `docs/Opracowanie_autorskiego_algorytmu.md`. COCOA osadza znak widoczny, więc jej BER nie jest porównywalny z metodami niewidocznymi. Wtyczki nieślepe odczytują znak z udziałem oryginalnego nośnika.
 
