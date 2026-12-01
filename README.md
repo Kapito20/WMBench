@@ -21,15 +21,13 @@ Ataki DL działają na CPU; na GPU NVIDIA zainstaluj `torch` z obsługą CUDA zg
 WMBench/
 ├── core/            silnik: etapy potoku, obrazy 512x512, ładunek, ataki, metryki, sesje, raport PDF
 │   └── checkpoints/ wagi ataków DL (dl_regen, dl_adv)
-├── plugins/         kontrakt base_plugin.py, szablon plugin_template.py, 5 wtyczek bazowych
+├── plugins/         kontrakt base_plugin.py, szablon plugin_template.py, 6 wtyczek bazowych
 ├── gui/             interfejs graficzny (7 zakładek, wyłącznie localhost)
 ├── cli/             interfejs wiersza poleceń
 ├── src/             domyślny obraz nośny example.png i logo logo.png
 ├── docs/            opisy 8 algorytmów: teoria, pseudokod, decyzje, ocena na 100 obrazach (spis: docs/README.md);
 │                    Opracowanie_autorskiego_algorytmu.md: uzasadnienie zmian w rodzinie DWT
-├── workspace/       stan aplikacji: datasets/, payloads/, plugins/, presets/, uploads/, current/, previous/, saved/, logs/
-├── test.py          szybka kontrola kontraktu jednej wtyczki
-└── test_plugin.py   pełna weryfikacja wtyczki przed wczytaniem do workspace/plugins/
+└── workspace/       stan aplikacji: datasets/, payloads/, plugins/, presets/, uploads/, current/, previous/, saved/, logs/
 ```
 
 ## Algorytmy
@@ -40,9 +38,10 @@ WMBench/
 | `dct` | DCT-RDH | DCT | tak | Chang i in., Information Sciences 2007 |
 | `dwt` | DWT | DWT | tak | Kundur, Hatzinakos, ICASSP 1998 |
 | `dwt_dct` | DWT-DCT | DWT-DCT | nie | Singh, Multimedia Tools and Applications 2017 |
-| `dct_stdm` | DCT-STDM (wtyczka użytkownika) | DCT | tak | Chen, Wornell, IEEE Trans. Inf. Theory 2001 |
+| `dwt_svd` | CCQ-SVD (wtyczka użytkownika, wariant projektowy) | DWT-SVD | tak | własne, na podstawie: Lai, Tsai, IEEE Trans. Instrum. Meas. 2010 |
+| `dct_stdm` | DCT-STDM | DCT | tak | Chen, Wornell, IEEE Trans. Inf. Theory 2001 |
 | `cocoa` | COCOA (wtyczka użytkownika, znak widoczny) | DWT | nie | Tsai, JVCIR 2009 |
-| `nblind_dwt_svd` | nBLIND-DWT-SVD (wtyczka użytkownika, wariant najbliższy artykułowi) | DWT-SVD | nie | własne |
+| `nblind_dwt_svd` | nBLIND-DWT-SVD (wariant najbliższy artykułowi) | DWT-SVD | nie | własne |
 
 
 Wtyczki bazowe leżą w `plugins/`, wtyczki użytkownika w `workspace/plugins/`. Docstring każdej wtyczki opisuje mapowanie pseudokodu artykułu na metody, kalibrację siły i odstępstwa od artykułu, a pełny opis z pseudokodem i wynikami zawiera katalog `docs/` (plik na algorytm). Rodzina DWT-SVD ma w zestawie dwie wersje: projektową CCQ-SVD (`dwt_svd`) i najbliższą artykułowi Jane i in. (`nblind_dwt_svd`); różnice opisują `docs/10_nBLIND_DWT_SVD.md` i `docs/Opracowanie_autorskiego_algorytmu.md`. COCOA osadza znak widoczny, więc jej BER nie jest porównywalny z metodami niewidocznymi. Wtyczki nieślepe odczytują znak z udziałem oryginalnego nośnika.
@@ -74,7 +73,7 @@ python -m streamlit run gui/app.py     # http://localhost:8501
 
 | Zakładka | Rola | Odpowiednik w CLI |
 |---|---|---|
-| Menu | założenia protokołu, wtyczki, metryki, wczytanie własnego algorytmu | `plugins`, `import --plugin`, `plugins --remove` |
+| Menu | założenia protokołu, wtyczki, metryki | `plugins` |
 | Osadzanie | nowa analiza: nośniki, ładunek (logo, bity losowe, podpis tekstowy) i obrazy ze znakiem | `embed`, `import`, `logo` |
 | Atak | ataki i kaskady na obrazach ze znakiem albo na pliku własnym | `attack`, `attack --file … --output …` |
 | Ekstrakcja | odczyt znaku z oceną, weryfikacja podpisu w pliku własnym i raport PDF | `extract`, `extract --file … --output …`, `report --pdf` |
@@ -156,20 +155,21 @@ Wydanie zawiera zapisane sesje `proj_*` (sekcja „Gotowe sesje”); `current/` 
 
 ## Zbiory danych
 
-| Folder | Zawartość |
-|---|---|
-| `workspace/datasets/classic/` | 5 obrazów testowych USC-SIPI (splash, mandrill, airplane, sailboat, peppers) |
-| `workspace/datasets/bows2_100/` | 100 obrazów BOWS2 – zbiór testowy badań statystycznych |
-| `workspace/datasets/BOWS2/cover/` | 10 000 obrazów BOWS2 (PPM) |
-| `workspace/datasets/coco9k/` | 9000 obrazów COCO train2017 – dane treningowe generatora `dl_adv` |
+Zbiory są dołączone jako archiwa ZIP w `workspace/datasets/` i nie należą do repozytorium Git. Przed użyciem rozpakuj je w tym katalogu; aplikacja czyta foldery z obrazami, a nie archiwa.
+
+| Archiwum | Folder po rozpakowaniu | Zawartość |
+|---|---|---|
+| `classic.zip` | `workspace/datasets/classic/` | 5 obrazów testowych USC-SIPI (splash, mandrill, airplane, sailboat, peppers) |
+| `bows2_100.zip` | `workspace/datasets/bows2_100/` | 100 barwnych obrazów BOWS2 512x512 (PPM) – zbiór testowy badań statystycznych: pierwsze 100 nazw pełnego zbioru w porządku leksykograficznym |
+| `coco9k.zip` | `workspace/datasets/coco9k/` | 9000 obrazów COCO train2017 – dane treningowe generatora `dl_adv` |
+
+Pełny zbiór BOWS2 (10 000 obrazów), z którego pochodzą `bows2_100` oraz pozostałe dane generatora `dl_adv`, nie jest dołączony. Źródło: [Reproducible Signal Processing, TU Dresden](https://dud.inf.tu-dresden.de/~westfeld/rsp/rsp.html), archiwa barwne `bows2-1c`, `bows2-2c` i `bows2-3c` (tam z rozszerzeniem `.pnm`).
 
 Obrazy i wagi kodeka CompressAI (`core/checkpoints/bmshj2018-factorized-prior-*.pth.tar`) podlegają licencjom ich źródeł. Wagi są sprawdzane sumą SHA-256 przy pierwszym ładowaniu.
 
 ## Własny algorytm
 
-1. Skopiuj `plugins/plugin_template.py` jako `<klucz>_plugin.py` i zastąp kroki algorytmu; kontrakt opisuje `plugins/base_plugin.py`.
-2. Skalibruj siłę: `python test.py --plugin <klucz>_plugin.py --psnr-range 39 41`.
-3. Wczytaj plik w zakładce Menu („Załaduj swój algorytm”) albo komendą `python -m cli.cli_app import --plugin <klucz>_plugin.py`. Przed przyjęciem do `workspace/plugins/` plik przechodzi `test_plugin.py` (skan statyczny, kontrakt, pełny potok silnika z 8 atakami klasycznymi).
+Kontrakt wtyczki opisuje `plugins/base_plugin.py`, a szablonem jest `plugins/plugin_template.py`. Wersja prezentacyjna nie zawiera skryptów weryfikacji wtyczek, więc nie przyjmuje nowych algorytmów: przyciski „Załaduj swój algorytm” i „Usuń” (na kafelkach wtyczek) w zakładce Menu są ukryte, a komenda `import --plugin` zgłosi niezaliczoną kontrolę. Wczytywanie własnych wtyczek jest dostępne w pełnej wersji aplikacji.
 
 ## Licencja
 

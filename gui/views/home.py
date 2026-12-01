@@ -4,7 +4,8 @@ Odpowiednik CLI: ``plugins``, ``import --plugin`` i ``plugins --remove``.
 Wszystkie wartości pochodzą
 ze stałych ``core`` i z ``engine.discover_plugins()``; stan sesji pokazuje wyłącznie zakładka Sesja.
 Przycisk „Załaduj swój algorytm” wywołuje ``engine.install_plugin`` (testy ``test_plugin.py``),
-a raport testów zostaje w stanie widoku do zamknięcia.
+a raport testów zostaje w stanie widoku do zamknięcia; w wydaniu bez skryptu testów przycisk oraz „Usuń”
+na kafelkach wtyczek użytkownika są ukryte.
 """
 
 from dataclasses import dataclass
@@ -199,13 +200,8 @@ def _assumptions(plugin_count: int) -> list[Assumption]:
 
 
 def _render_plugins(plugins: dict[str, engine.PluginInfo]) -> None:
-    """Nagłówek sekcji z „Załaduj swój algorytm”, raport ostatniego wczytania i siatka kafelków wtyczek."""
-    title_column, load_column = st.columns([3, 1], vertical_alignment="bottom")
-    with title_column:
-        st.subheader("Wtyczki znakowania")
-    with load_column:
-        if st.button("Załaduj swój algorytm", type="secondary", width="stretch", help=LOAD_PLUGIN_HELP):
-            _load_user_plugin()
+    """Nagłówek sekcji, raport ostatniego wczytania i siatka kafelków wtyczek."""
+    _render_plugins_header()
     _render_plugin_report()
     if not plugins:
         st.info("Nie wykryto żadnej wtyczki; szczegóły w workspace/logs/app_errors.jsonl.")
@@ -216,6 +212,24 @@ def _render_plugins(plugins: dict[str, engine.PluginInfo]) -> None:
         for column, info in zip(st.columns(PLUGIN_GRID_COLUMNS), row):
             with column, ui.tile(ui.TILE_NEUTRAL, f"plugin-{info.key}", fill_row=True):
                 _plugin_card(info)
+
+
+def _plugin_management_available() -> bool:
+    """Bez skryptu testów wczytanie wtyczki jest niemożliwe, więc „Załaduj swój algorytm” i „Usuń” są ukryte."""
+    return engine.PLUGIN_TEST_SCRIPT.is_file()
+
+
+def _render_plugins_header() -> None:
+    """Tytuł sekcji z „Załaduj swój algorytm”; przy niedostępnym zarządzaniu wtyczkami sam tytuł."""
+    if not _plugin_management_available():
+        st.subheader("Wtyczki znakowania")
+        return
+    title_column, load_column = st.columns([3, 1], vertical_alignment="bottom")
+    with title_column:
+        st.subheader("Wtyczki znakowania")
+    with load_column:
+        if st.button("Załaduj swój algorytm", type="secondary", width="stretch", help=LOAD_PLUGIN_HELP):
+            _load_user_plugin()
 
 
 def _plugin_card(info: engine.PluginInfo) -> None:
@@ -241,7 +255,7 @@ def _plugin_card(info: engine.PluginInfo) -> None:
         st.markdown(source["note"])
     profiles = ", ".join(str(profile).removeprefix(PROFILE_PREFIX) for profile in config["supported_profiles"])
     st.markdown(f"{ui.plugin_footer(info)} · Profile `{profiles}`")
-    if not info.user:
+    if not info.user or not _plugin_management_available():
         return
     st.space("stretch")
     if st.button(

@@ -77,7 +77,7 @@ Odstępstwa od artykułu:
   256x256 i znaku 128x128.
 
 Różnice względem wariantu najbliższego artykułowi O. Jane, E. Elbaşı, H. G. İlk (2014, DOI:
-10.1016/S1665-6423(14)70091-4; wtyczka użytkownika o kluczu ``nblind_dwt_svd``); wspólne są tylko
+10.1016/S1665-6423(14)70091-4; wtyczka o kluczu ``nblind_dwt_svd``); wspólne są tylko
 pierwszy poziom DWT Haar i rozkład SVD:
 - Podpasmo: LH i HL zamiast LL.
 - SVD: bloki 4x4 (8192 bloki) zamiast jednego rozkładu podpasma 256x256.
