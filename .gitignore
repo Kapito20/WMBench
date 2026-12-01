@@ -1,2 +1,5 @@
-workspace/
+workspace/datasets/
+workspace/logs/
+workspace/saved/
+workspace/previuos/
 docs/

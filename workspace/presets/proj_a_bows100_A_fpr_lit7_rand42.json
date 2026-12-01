@@ -1,0 +1,76 @@
+{
+  "name": "proj_a_bows100_A_fpr_lit7_rand42",
+  "description": "Wariant a: analiza fałszywych alarmów FPR na 100 nieznakowanych obrazach BOWS2 dla 7 algorytmów z literatury (LSB – Bamatraf 2010, DWT – Kundur 1998, DCT-STDM – Chen 2001, DCT-RDH – Chang 2007, COCOA – Tsai 2009, DWT-DCT – Singh 2017, DWT-SVD – wariant projektowy), Profil A, ładunek random (seed 42).",
+  "plan": "fpr",
+  "source": "workspace/datasets/bows2_100",
+  "profile": "A",
+  "payload": {
+    "mode": "random",
+    "seed": 42,
+    "logo": null
+  },
+  "plugins": [
+    {
+      "plugin": "lsb",
+      "params": {
+        "start_row": 199,
+        "start_col": 0,
+        "step": 5,
+        "lower_bit_plane": 2
+      }
+    },
+    {
+      "plugin": "dwt",
+      "params": {
+        "seed": 42,
+        "wavelet": "db5",
+        "level": 3,
+        "q": 3,
+        "extraction_levels": "all"
+      }
+    },
+    {
+      "plugin": "dct_stdm",
+      "params": {
+        "delta": 132.0,
+        "band_length": 16,
+        "band_start": 10,
+        "seed": 42
+      }
+    },
+    {
+      "plugin": "dct",
+      "params": {
+        "seed": 42,
+        "quant_scale": 0.7,
+        "num_sets": 2
+      }
+    },
+    {
+      "plugin": "cocoa",
+      "params": {
+        "flat_strength": 0.08,
+        "gamma_shape": 0.65,
+        "beta_cap": 0.2
+      }
+    },
+    {
+      "plugin": "dwt_dct",
+      "params": {
+        "seed": 42,
+        "wavelet": "haar",
+        "alpha": 0.21,
+        "min_change": 8.0
+      }
+    },
+    {
+      "plugin": "dwt_svd",
+      "params": {
+        "seed": 42,
+        "delta": 52.0
+      }
+    }
+  ],
+  "attacks": [],
+  "with_attacks": false
+}
