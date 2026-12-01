@@ -1,0 +1,165 @@
+{
+  "name": "proj_a_bows100_B_compare_lit7_logo",
+  "description": "Wariant a: porównanie 7 algorytmów z literatury (LSB – Bamatraf 2010, DWT – Kundur 1998, DCT-STDM – Chen 2001, DCT-RDH – Chang 2007, COCOA – Tsai 2009, DWT-DCT – Singh 2017, DWT-SVD – wariant projektowy) na 100 obrazach BOWS2, Profil B (4096 bitów), logo logo.png; ataki: JPEG 75, szum gaussowski sigma 5, sól i pieprz 1%, rozmycie gaussowskie 3, mediana 3, obrót 5°, skalowanie 0,5, wycięcie 10%, dl_regen 3, dl_adv epsilon 4. COCOA osadza znak widoczny (PSNR ok. 31 dB), więc jego BER nie jest porównywalny z metodami niewidocznymi.",
+  "plan": "compare",
+  "source": "workspace/datasets/bows2_100",
+  "profile": "B",
+  "payload": {
+    "mode": "logo",
+    "seed": null,
+    "logo": "src/logo.png"
+  },
+  "plugins": [
+    {
+      "plugin": "lsb",
+      "params": {
+        "start_row": 199,
+        "start_col": 0,
+        "step": 5,
+        "lower_bit_plane": 2
+      }
+    },
+    {
+      "plugin": "dwt",
+      "params": {
+        "seed": 42,
+        "wavelet": "db5",
+        "level": 3,
+        "q": 3,
+        "extraction_levels": "all"
+      }
+    },
+    {
+      "plugin": "dct_stdm",
+      "params": {
+        "delta": 132.0,
+        "band_length": 16,
+        "band_start": 10,
+        "seed": 42
+      }
+    },
+    {
+      "plugin": "dct",
+      "params": {
+        "seed": 42,
+        "quant_scale": 0.7,
+        "num_sets": 2
+      }
+    },
+    {
+      "plugin": "cocoa",
+      "params": {
+        "flat_strength": 0.08,
+        "gamma_shape": 0.65,
+        "beta_cap": 0.2
+      }
+    },
+    {
+      "plugin": "dwt_dct",
+      "params": {
+        "seed": 42,
+        "wavelet": "haar",
+        "alpha": 0.21,
+        "min_change": 8.0
+      }
+    },
+    {
+      "plugin": "dwt_svd",
+      "params": {
+        "seed": 42,
+        "delta": 52.0
+      }
+    }
+  ],
+  "attacks": [
+    [
+      {
+        "name": "jpeg",
+        "params": {
+          "quality": 75
+        }
+      }
+    ],
+    [
+      {
+        "name": "gaussian_noise",
+        "params": {
+          "sigma": 5.0,
+          "seed": 42
+        }
+      }
+    ],
+    [
+      {
+        "name": "salt_pepper",
+        "params": {
+          "amount": 0.01,
+          "seed": 42
+        }
+      }
+    ],
+    [
+      {
+        "name": "gaussian_blur",
+        "params": {
+          "kernel": 3
+        }
+      }
+    ],
+    [
+      {
+        "name": "median",
+        "params": {
+          "kernel": 3
+        }
+      }
+    ],
+    [
+      {
+        "name": "rotation",
+        "params": {
+          "angle": 5.0,
+          "oracle_resync": false
+        }
+      }
+    ],
+    [
+      {
+        "name": "scaling",
+        "params": {
+          "factor": 0.5
+        }
+      }
+    ],
+    [
+      {
+        "name": "cropping",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "oracle_resync": false,
+          "fraction": 0.1
+        }
+      }
+    ],
+    [
+      {
+        "name": "dl_regen",
+        "params": {
+          "quality": 3
+        }
+      }
+    ],
+    [
+      {
+        "name": "dl_adv",
+        "params": {
+          "epsilon": 4.0
+        }
+      }
+    ]
+  ],
+  "with_attacks": true
+}

@@ -1,0 +1,39 @@
+{
+  "name": "proj_b_bows100_A_fpr_dwtdct-dwtsvd-nblind_rand42",
+  "description": "Wariant b: analiza fałszywych alarmów FPR na 100 nieznakowanych obrazach BOWS2 dla: DWT-DCT (najniższy średni BER wśród metod niewidocznych), DWT-SVD (wariant projektowy, ślepy QIM) i nBLIND-DWT-SVD (wariant najbliższy artykułowi Jane i in. 2014 dopuszczony w silniku); Profil A, ładunek random (seed 42).",
+  "plan": "fpr",
+  "source": "workspace/datasets/bows2_100",
+  "profile": "A",
+  "payload": {
+    "mode": "random",
+    "seed": 42,
+    "logo": null
+  },
+  "plugins": [
+    {
+      "plugin": "dwt_dct",
+      "params": {
+        "seed": 42,
+        "wavelet": "haar",
+        "alpha": 0.21,
+        "min_change": 8.0
+      }
+    },
+    {
+      "plugin": "dwt_svd",
+      "params": {
+        "seed": 42,
+        "delta": 52.0
+      }
+    },
+    {
+      "plugin": "nblind_dwt_svd",
+      "params": {
+        "alpha": 7.0,
+        "threshold": 0.5
+      }
+    }
+  ],
+  "attacks": [],
+  "with_attacks": false
+}
