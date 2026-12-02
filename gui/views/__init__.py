@@ -16,24 +16,30 @@ Klucze ``st.session_state`` kontrolek parametrów i zakresów buduje wyłącznie
 (``_state_params``, ``_state_plugin_requests``, ``_state_attacks``). Ścieżki (``display_path``,
 ``project_path``), listę obrazów folderu (``image_files``) i składnię CLI dostarcza ``core``.
 
-Okna Eksploratora Windows (``tkinter.filedialog``) powstają na ukrytym oknie ``tk.Tk``
-z atrybutem ``-topmost`` w wątku skryptu Streamlit i są niszczone po wyborze; serwer
-działa wyłącznie na ``localhost``, więc okno otwiera się na komputerze użytkownika.
+Okna wyboru plików (``tkinter.filedialog``: Eksplorator Windows, okno Tk na Linuksie) powstają
+na ukrytym oknie ``tkinter.Tk`` z atrybutem ``-topmost`` w wątku skryptu Streamlit i są
+niszczone po wyborze; serwer działa wyłącznie na ``localhost``, więc okno otwiera się na
+komputerze użytkownika. ``tkinter`` jest importowany dopiero przy pierwszym oknie: na Ubuntu
+bez pakietu ``python3-tk`` GUI raz na proces serwera instaluje go przez ``apt-get`` (``sudo -n``
+albo okno hasła ``pkexec``), a gdy to niemożliwe, pokazuje polecenie instalacji.
 """
 
 import functools
+import importlib
 import json
 import math
 import os
 import re
+import shutil
+import subprocess
+import sys
 import threading
-import tkinter as tk
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from tkinter import filedialog
+from types import ModuleType
 from typing import Any
 
 import numpy as np
@@ -123,9 +129,22 @@ PAGE_BOTTOM_SUFFIX: str = "-bottom"
 MARKDOWN_SPECIAL_CHARACTERS: re.Pattern[str] = re.compile(r"([\\`*_{}\[\]()#+\-.!|~<>$:])")
 
 EXPLORER_LOCK: threading.Lock = threading.Lock()
+# Filtr okna Tk na Linuksie rozróżnia wielkość liter (np. IMG_0001.JPG), filtr Eksploratora Windows nie.
 EXPLORER_IMAGE_FILETYPES: tuple[tuple[str, str], ...] = (
-    ("Obrazy", " ".join(f"*{extension}" for extension in sorted(image_mgr.IMAGE_EXTENSIONS))),
+    (
+        "Obrazy",
+        " ".join(
+            f"*{variant}"
+            for extension in sorted(image_mgr.IMAGE_EXTENSIONS)
+            for variant in ((extension,) if sys.platform == "win32" else (extension, extension.upper()))
+        ),
+    ),
 )
+TKINTER_APT_PACKAGE: str = "python3-tk"
+"""Pakiet Debian/Ubuntu z ``tkinter`` dla domyślnego ``python3`` systemu (inny Python z ``/usr``: ``python3.X-tk``)."""
+SYSTEM_PYTHON: Path = Path("/usr/bin/python3")
+GRAPHICAL_SESSION_VARIABLES: tuple[str, ...] = ("DISPLAY", "WAYLAND_DISPLAY")
+TKINTER_INSTALL_TIMEOUT_S: int = 600
 PDF_FILETYPES: tuple[tuple[str, str], ...] = (("Raport PDF", "*.pdf"),)
 EXPLORER_PLUGIN_FILETYPES: tuple[tuple[str, str], ...] = (("Wtyczka Python", "*.py"),)
 
@@ -1078,44 +1097,48 @@ def choice_control(
 
 def explorer_open_images(title: str, multiple: bool = True) -> list[Path]:
     """Okno Eksploratora „Otwórz” z filtrem ``image_mgr.IMAGE_EXTENSIONS``; anulowanie → pusta lista."""
-    with _explorer_root() as root:
-        if root is None:
+    with _explorer_window() as window:
+        if window is None:
             return []
         if multiple:
-            selected = filedialog.askopenfilenames(parent=root, title=title, filetypes=EXPLORER_IMAGE_FILETYPES)
+            selected = window.dialogs.askopenfilenames(parent=window.root, title=title, filetypes=EXPLORER_IMAGE_FILETYPES)
         else:
-            single = filedialog.askopenfilename(parent=root, title=title, filetypes=EXPLORER_IMAGE_FILETYPES)
+            single = window.dialogs.askopenfilename(parent=window.root, title=title, filetypes=EXPLORER_IMAGE_FILETYPES)
             selected = (single,) if single else ()
     return [Path(path) for path in selected]
 
 
 def explorer_open_plugin(title: str) -> Path | None:
     """Okno Eksploratora „Otwórz” z filtrem ``*.py`` (wtyczka użytkownika); anulowanie → ``None``."""
-    with _explorer_root() as root:
-        if root is None:
+    with _explorer_window() as window:
+        if window is None:
             return None
-        selected = filedialog.askopenfilename(parent=root, title=title, filetypes=EXPLORER_PLUGIN_FILETYPES)
+        selected = window.dialogs.askopenfilename(parent=window.root, title=title, filetypes=EXPLORER_PLUGIN_FILETYPES)
     return Path(selected) if selected else None
 
 
 def explorer_save_file(title: str, initial_name: str, filetypes: Sequence[tuple[str, str]]) -> Path | None:
     """Okno Eksploratora „Zapisz jako”; ``None`` po anulowaniu."""
     extension = Path(initial_name).suffix
-    with _explorer_root() as root:
-        if root is None:
+    with _explorer_window() as window:
+        if window is None:
             return None
-        selected = filedialog.asksaveasfilename(
-            parent=root, title=title, initialfile=initial_name, defaultextension=extension, filetypes=list(filetypes)
+        selected = window.dialogs.asksaveasfilename(
+            parent=window.root,
+            title=title,
+            initialfile=initial_name,
+            defaultextension=extension,
+            filetypes=list(filetypes),
         )
     return Path(selected) if selected else None
 
 
 def explorer_choose_folder(title: str) -> Path | None:
     """Okno Eksploratora wyboru folderu; ``None`` po anulowaniu."""
-    with _explorer_root() as root:
-        if root is None:
+    with _explorer_window() as window:
+        if window is None:
             return None
-        selected = filedialog.askdirectory(parent=root, title=title, mustexist=False)
+        selected = window.dialogs.askdirectory(parent=window.root, title=title, mustexist=False)
     return Path(selected) if selected else None
 
 
@@ -3313,21 +3336,114 @@ def cover_description(path: Path) -> str:
     return _cover_description(str(path), path.stat().st_mtime_ns)
 
 
+@dataclass(frozen=True)
+class _ExplorerWindow:
+    root: Any
+    """Ukryte okno ``tkinter.Tk``, rodzic okna dialogowego."""
+    dialogs: ModuleType
+    """Moduł ``tkinter.filedialog``."""
+
+
 @contextmanager
-def _explorer_root() -> Iterator[tk.Tk | None]:
+def _explorer_window() -> Iterator[_ExplorerWindow | None]:
     # Jedno okno naraz: kolejne kliknięcie podczas otwartego okna nie tworzy drugiego interpretera Tcl.
     if not EXPLORER_LOCK.acquire(blocking=False):
         yield None
         return
-    root = tk.Tk()
     try:
-        root.withdraw()
-        root.attributes("-topmost", True)
-        root.update()
-        yield root
+        tkinter = _load_tkinter()
+        if tkinter is None:
+            st.error(_tkinter_missing_message())
+            yield None
+            return
+        try:
+            root = tkinter.Tk()
+        except tkinter.TclError as error:
+            st.error(
+                f"Nie można otworzyć okna wyboru plików ({plain_text(str(error))}). "
+                "Serwer GUI musi działać w sesji graficznej (zmienna `DISPLAY`)."
+            )
+            yield None
+            return
+        try:
+            root.withdraw()
+            root.attributes("-topmost", True)
+            root.update()
+            yield _ExplorerWindow(root, tkinter.filedialog)
+        finally:
+            root.destroy()
     finally:
-        root.destroy()
         EXPLORER_LOCK.release()
+
+
+def _load_tkinter() -> ModuleType | None:
+    """Moduł ``tkinter`` z załadowanym ``tkinter.filedialog``; ``None``, gdy brak go także po próbie instalacji."""
+    try:
+        return _import_tkinter()
+    except ImportError:
+        _install_tkinter()
+    # Moduł doinstalowany po starcie serwera (automatycznie albo ręcznie) jest widoczny bez restartu GUI.
+    importlib.invalidate_caches()
+    try:
+        return _import_tkinter()
+    except ImportError:
+        return None
+
+
+def _import_tkinter() -> ModuleType:
+    importlib.import_module("tkinter.filedialog")
+    return importlib.import_module("tkinter")
+
+
+def _tkinter_apt_package() -> str | None:
+    """Pakiet apt z ``tkinter`` dla interpretera serwera; ``None`` poza Linuksem i dla Pythona spoza ``/usr`` (pyenv, conda)."""
+    if not sys.platform.startswith("linux") or Path(sys.base_prefix) != Path("/usr"):
+        return None
+    version = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    return TKINTER_APT_PACKAGE if SYSTEM_PYTHON.resolve().name == version else f"{version}-tk"
+
+
+@functools.cache
+def _install_tkinter() -> None:
+    """Jedna próba na proces serwera: ``apt-get install`` pakietu z ``tkinter`` jako root, ``sudo -n`` albo ``pkexec``.
+
+    ``pkexec`` pokazuje okno hasła środowiska graficznego, więc działa tylko w sesji graficznej;
+    bez uprawnień instalacja jest pomijana, a widok podaje polecenie (``_tkinter_missing_message``).
+    """
+    package = _tkinter_apt_package()
+    apt_get = shutil.which("apt-get")
+    if package is None or apt_get is None:
+        return
+    command = [apt_get, "install", "-y", package]
+    sudo = shutil.which("sudo")
+    pkexec = shutil.which("pkexec")
+    if os.geteuid() == 0:
+        elevated = command
+    elif sudo is not None and subprocess.run([sudo, "-n", "true"], capture_output=True, check=False).returncode == 0:
+        elevated = [sudo, "-n", *command]
+    elif pkexec is not None and any(os.environ.get(name) for name in GRAPHICAL_SESSION_VARIABLES):
+        elevated = [pkexec, *command]
+    else:
+        return
+    with st.spinner(f"Instalacja modułu tkinter (pakiet {package}) dla okien wyboru plików…"):
+        try:
+            subprocess.run(elevated, capture_output=True, check=False, timeout=TKINTER_INSTALL_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            return
+
+
+def _tkinter_missing_message() -> str:
+    package = _tkinter_apt_package()
+    if package is None:
+        return (
+            f"Okna wyboru plików wymagają modułu `tkinter`, którego brak w interpreterze "
+            f"{plain_text(sys.executable)}. Zainstaluj Pythona z komponentem Tcl/Tk "
+            "(Windows: instalator python.org, opcja „tcl/tk and IDLE”) i uruchom GUI ponownie."
+        )
+    return (
+        "Okna wyboru plików wymagają modułu `tkinter`, którego nie udało się zainstalować automatycznie. "
+        f"Zainstaluj go poleceniem `sudo apt install {package}` i kliknij przycisk ponownie (bez restartu GUI)."
+    )
 
 
 def _image_import_preview(key: str, pending: Sequence[Path]) -> list[image_mgr.CropRegion | None]:

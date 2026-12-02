@@ -13,6 +13,8 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+Na Ubuntu moduły `venv` i `tkinter` (okna wyboru plików w GUI) są osobnymi pakietami systemowymi, więc przed utworzeniem `.venv` uruchom `sudo apt install python3.12-venv python3-tk`. Brakujący `python3-tk` GUI próbuje też doinstalować samo przy pierwszym oknie wyboru pliku (`apt-get` przez `sudo` bez hasła albo okno hasła `pkexec`); jeśli to się nie uda, wyświetla polecenie instalacji.
+
 Ataki DL działają na CPU; na GPU NVIDIA zainstaluj `torch` z obsługą CUDA zgodnie z instrukcją pytorch.org. Jeśli konsola Windows zgłasza `UnicodeEncodeError`, ustaw `PYTHONUTF8=1`.
 
 ## Zawartość
